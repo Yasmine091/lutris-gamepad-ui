@@ -87,12 +87,17 @@ function registerIpcHandlers() {
   });
 
   ipcOnWithError("launch-game", async (_event, gameId) => {
-    if (typeof gameId !== "number" || !Number.isInteger(gameId) || gameId < 0) {
+    const normalizedGameId =
+      typeof gameId === "string" && gameId.trim() !== ""
+        ? Number(gameId)
+        : gameId;
+
+    if (!Number.isSafeInteger(normalizedGameId) || normalizedGameId < 0) {
       throw new Error(
         `Invalid gameId: ${gameId}. Must be a non-negative integer.`,
       );
     }
-    launchGame(gameId);
+    launchGame(normalizedGameId);
   });
 
   ipcOnWithError("close-game", async () => closeRunningGameProcess());

@@ -745,14 +745,21 @@ async function getGames() {
   }
 
   games.forEach((g) => {
-    knownGameMetaById.set(Number(g.id), {
-      id: Number(g.id),
+    const normalizedGameId = Number(g.id);
+    if (!Number.isSafeInteger(normalizedGameId) || normalizedGameId < 0) {
+      logWarn("Skipping game with invalid Lutris ID", g.id);
+      return;
+    }
+
+    g.id = normalizedGameId;
+    knownGameMetaById.set(normalizedGameId, {
+      id: normalizedGameId,
       title: g.name || "",
       slug: g.slug || "",
       runner: g.runner || "",
       serviceId: g.service_id || g.appid || "",
     });
-    addKnowGameID(g.id);
+    addKnowGameID(normalizedGameId);
   });
 
   return games;
